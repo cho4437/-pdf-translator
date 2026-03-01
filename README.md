@@ -357,3 +357,4 @@ For issues or questions:
 ---
 
 **Agent Specification v1.0 · PDF Research Paper Translation Agent · March 2026 · Powered by Claude AI**
+# -pdf-translator
