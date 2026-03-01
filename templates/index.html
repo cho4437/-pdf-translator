@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Research Paper Translator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #f8f9ff;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background-color: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background-color: #e8ebff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 13px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .format-select {
+            margin-bottom: 20px;
+        }
+
+        .format-select label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .format-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .format-options input[type="radio"] {
+            display: none;
+        }
+
+        .format-options label {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .format-options input[type="radio"]:checked + label {
+            border-color: #667eea;
+            background-color: #667eea;
+            color: white;
+        }
+
+        .translate-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .translate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .translate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-info {
+            background-color: #f0f2ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .file-name {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .file-size {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .progress-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .progress-container.show {
+            display: block;
+        }
+
+        .progress-label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .status-message.processing {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+        }
+
+        .status-message.completed {
+            background-color: #e8f5e9;
+            color: #388e3c;
+            border-left: 4px solid #388e3c;
+        }
+
+        .status-message.error {
+            background-color: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #f5f5f5;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .error-reset {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .config-info {
+            background-color: #fafafa;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #666;
+            margin-top: 20px;
+            border-left: 3px solid #999;
+        }
+
+        .config-info strong {
+            color: #333;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .upload-area {
+                padding: 30px 20px;
+            }
+
+            .format-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 PDF Translator</h1>
+        <p class="subtitle">Translate research papers from English to Korean</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📑</div>
+            <div class="upload-text">Click to upload PDF or drag & drop</div>
+            <div class="upload-hint">Maximum file size: 100MB</div>
+            <input type="file" id="fileInput" accept=".pdf">
+        </div>
+
+        <div class="file-info" id="fileInfo">
+            <div class="file-name">File: <span id="fileName"></span></div>
+            <div class="file-size">Size: <span id="fileSize"></span></div>
+        </div>
+
+        <div class="format-select">
+            <label>Output Format</label>
+            <div class="format-options">
+                <input type="radio" id="formatTxt" name="format" value="txt" checked>
+                <label for="formatTxt">Text (.txt)</label>
+                
+                <input type="radio" id="formatPdf" name="format" value="pdf">
+                <label for="formatPdf">PDF (.pdf)</label>
+            </div>
+        </div>
+
+        <button class="translate-btn" id="translateBtn">Translate to Korean</button>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-label">
+                <span>Processing: <span id="progressText">0%</span></span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="status-message processing" id="statusMessage">
+                🔄 Translation in progress... This may take a few minutes.
+            </div>
+            <div class="stats" id="stats"></div>
+        </div>
+
+        <button class="download-btn" id="downloadBtn" style="display: none;">⬇️ Download Translation</button>
+
+        <div class="config-info" id="configInfo">
+            <strong>Model:</strong> Claude Sonnet 4 • <strong>Status:</strong> <span id="healthStatus">Checking...</span>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let selectedFile = null;
+        let currentJobId = null;
+        let pollInterval = null;
+
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const translateBtn = document.getElementById('translateBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const statusMessage = document.getElementById('statusMessage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const stats = document.getElementById('stats');
+        const healthStatus = document.getElementById('healthStatus');
+
+        // Check server health on load
+        async function checkHealth() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                
+                if (data.api_configured) {
+                    healthStatus.textContent = '✓ Ready';
+                    healthStatus.style.color = '#4caf50';
+                } else {
+                    healthStatus.textContent = '⚠ API key not configured';
+                    healthStatus.style.color = '#ff9800';
+                }
+            } catch (error) {
+                healthStatus.textContent = '✗ Error connecting to server';
+                healthStatus.style.color = '#f44336';
+            }
+        }
+        checkHealth();
+
+        // Download area click
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // File selection
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                if (files[0].type === 'application/pdf') {
+                    handleFileSelect(files[0]);
+                } else {
+                    alert('Please drop a PDF file');
+                }
+            }
+        });
+
+        // Handle file selection
+        function handleFileSelect(file) {
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+            fileInfo.classList.add('show');
+            translateBtn.disabled = false;
+        }
+
+        // Translate button
+        translateBtn.addEventListener('click', async () => {
+            if (!selectedFile) {
+                alert('Please select a PDF file');
+                return;
+            }
+
+            const format = document.querySelector('input[name="format"]:checked').value;
+            await uploadAndTranslate(selectedFile, format);
+        });
+
+        // Upload and translate
+        async function uploadAndTranslate(file, format) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('format', format);
+
+            try {
+                translateBtn.disabled = true;
+                progressContainer.classList.add('show');
+                downloadBtn.style.display = 'none';
+
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Upload failed');
+                }
+
+                const data = await response.json();
+                currentJobId = data.job_id;
+
+                // Start polling for status
+                pollStatus();
+
+            } catch (error) {
+                showError(error.message);
+                translateBtn.disabled = false;
+            }
+        }
+
+        // Poll translation status
+        function pollStatus() {
+            if (pollInterval) clearInterval(pollInterval);
+
+            pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/status/${currentJobId}`);
+                    const job = await response.json();
+
+                    updateProgress(job);
+
+                    if (job.status === 'completed') {
+                        clearInterval(pollInterval);
+                        showCompleted(job);
+                    } else if (job.status === 'failed') {
+                        clearInterval(pollInterval);
+                        showError(job.error);
+                    }
+                } catch (error) {
+                    console.error('Poll error:', error);
+                }
+            }, 1000); // Poll every second
+        }
+
+        // Update progress display
+        function updateProgress(job) {
+            const progress = job.progress || 0;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = progress + '%';
+
+            if (job.stats) {
+                const statsHtml = `
+                    <div class="stats-row">
+                        <span>Blocks parsed:</span>
+                        <strong>${job.stats.blocks_parsed || 0}</strong>
+                    </div>
+                    <div class="stats-row">
+                        <span>Blocks translated:</span>
+                        <strong>${job.stats.blocks_translated || 0}</strong>
+                    </div>
+                    <div class="stats-row">
+                        <span>Translation errors:</span>
+                        <strong>${job.stats.blocks_with_errors || 0}</strong>
+                    </div>
+                `;
+                stats.innerHTML = statsHtml;
+            }
+        }
+
+        // Show completion
+        function showCompleted(job) {
+            statusMessage.className = 'status-message completed';
+            statusMessage.innerHTML = '✅ Translation completed successfully!';
+            
+            downloadBtn.style.display = 'block';
+            downloadBtn.onclick = () => downloadTranslation(currentJobId);
+            
+            translateBtn.disabled = false;
+            
+            if (job.stats) {
+                const statsHtml = `
+                    <div class="stats-row">
+                        <span>Blocks parsed:</span>
+                        <strong>${job.stats.blocks_parsed}</strong>
+                    </div>
+                    <div class="stats-row">
+                        <span>Blocks translated:</span>
+                        <strong>${job.stats.blocks_translated}</strong>
+                    </div>
+                    <div class="stats-row">
+                        <span>Translation errors:</span>
+                        <strong>${job.stats.blocks_with_errors || 0}</strong>
+                    </div>
+                `;
+                stats.innerHTML = statsHtml;
+            }
+        }
+
+        // Show error
+        function showError(message) {
+            statusMessage.className = 'status-message error';
+            statusMessage.innerHTML = `✗ Error: ${message} <div class="error-reset" onclick="location.reload()">Try again</div>`;
+            translateBtn.disabled = false;
+        }
+
+        // Download translation
+        function downloadTranslation(jobId) {
+            const link = document.createElement('a');
+            link.href = `/api/download/${jobId}`;
+            link.download = true;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

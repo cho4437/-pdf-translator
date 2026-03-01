@@ -1,0 +1,22 @@
+{
+  "transformer": "트랜스포머",
+  "attention mechanism": "어텐션 메커니즘",
+  "neural network": "신경망",
+  "machine learning": "머신러닝",
+  "deep learning": "딥러닝",
+  "natural language processing": "자연어 처리",
+  "embedding": "임베딩",
+  "encoder": "인코더",
+  "decoder": "디코더",
+  "optimization": "최적화",
+  "gradient descent": "경사하강법",
+  "backpropagation": "역전파",
+  "dataset": "데이터셋",
+  "benchmark": "벤치마크",
+  "hyperparameter": "하이퍼파라미터",
+  "convergence": "수렴",
+  "loss function": "손실함수",
+  "regularization": "정규화",
+  "batch normalization": "배치 정규화",
+  "dropout": "드롭아웃"
+}
